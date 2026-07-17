@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSphere HVAC Design & Project Workspace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Chart.js for thermal/load/estimate visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- D3.js library for formatting values -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar for premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-full overflow-hidden flex flex-col">
+
+<div class="flex h-full w-full overflow-hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0">
+        <div>
+            <!-- Header/Logo Brand -->
+            <div class="p-6 border-b border-slate-800 flex items-center space-x-3">
+                <span class="material-icons text-sky-400 text-3xl animate-pulse">ac_unit</span>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">AeroSphere HQ</h1>
+                    <p class="text-xs text-slate-400">HVAC Design & Project Suite</p>
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-180px)]">
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-3 mb-2">Engines & Design</div>
+                <button onclick="switchTab('tab-thermal')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group active-tab bg-slate-800 text-white" id="btn-tab-thermal">
+                    <span class="material-icons text-sky-400">thermostat</span>
+                    <span>Heat Loads & Ventilation</span>
+                </button>
+                <button onclick="switchTab('tab-sizing')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-sizing">
+                    <span class="material-icons text-teal-400">swap_calls</span>
+                    <span>Ductulator & Pipe Sizer</span>
+                </button>
+                <button onclick="switchTab('tab-layouts')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-layouts">
+                    <span class="material-icons text-indigo-400">architecture</span>
+                    <span>Drafting layout Canvas</span>
+                </button>
+
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-3 pt-4 mb-2">Procurement & Sizing</div>
+                <button onclick="switchTab('tab-equipment')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-equipment">
+                    <span class="material-icons text-amber-400">dns</span>
+                    <span>Equipment Selection & Specs</span>
+                </button>
+                <button onclick="switchTab('tab-comparisons')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-comparisons">
+                    <span class="material-icons text-cyan-400">balance</span>
+                    <span>Supplier Quote Analysis</span>
+                </button>
+
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-3 pt-4 mb-2">Quantity & Project Office</div>
+                <button onclick="switchTab('tab-takeoffs')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-takeoffs">
+                    <span class="material-icons text-emerald-400">calculate</span>
+                    <span>Take-offs & Estimating</span>
+                </button>
+                <button onclick="switchTab('tab-specification')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-specification">
+                    <span class="material-icons text-rose-400">fact_check</span>
+                    <span>Consultant Specs & Audits</span>
+                </button>
+                <button onclick="switchTab('tab-documents')" class="tab-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition duration-150 group" id="btn-tab-documents">
+                    <span class="material-icons text-purple-400">folder_open</span>
+                    <span>RFI, Variations & O&M Manuals</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Project Status Summary -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950/60">
+            <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-slate-400">Design Load Target:</span>
+                <span class="text-sky-400 font-bold" id="total-design-ton">12.5 TR</span>
+            </div>
+            <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-slate-400">Est. Project Budget:</span>
+                <span class="text-emerald-400 font-bold" id="sidebar-est-budget">$89,200</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Variations logged:</span>
+                <span class="text-rose-400 font-bold" id="sidebar-variations-count">2 Pending</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 bg-slate-950 flex flex-col overflow-hidden relative">
+
+        <!-- Top Header Controls -->
+        <header class="h-16 border-b border-slate-800 bg-slate-900/40 px-8 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center space-x-4">
+                <span class="bg-slate-800 text-xs px-2.5 py-1 rounded-full text-slate-300 font-semibold uppercase tracking-wider">Active Workspace</span>
+                <h2 id="workspace-title" class="text-sm font-medium text-slate-300">Thermal Heat Loads & Ventilation Workspace</h2>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="exportWorkspaceData()" class="flex items-center space-x-1 bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg transition">
+                    <span class="material-icons text-sm">cloud_download</span>
+                    <span>Save State</span>
+                </button>
+                <button onclick="resetWorkspaceToDefault()" class="flex items-center space-x-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg transition">
+                    <span class="material-icons text-sm">refresh</span>
+                    <span>Reset Data</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Tabs -->
+        <div class="flex-1 overflow-y-auto p-8 space-y-8" id="workspace-container">
+
+            <!-- TAB 1: THERMAL LOADS & VENTILATION -->
+            <section id="tab-thermal" class="space-y-6">
+                <!-- Grid Cards: Parameters & Realtime Thermal Calculation -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- Thermal Inputs Panel -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center space-x-2 mb-4">
+                            <span class="material-icons text-sky-400">settings</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Space Parameters</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Room Length (ft)</label>
+                                <input type="number" id="load-length" oninput="calculateLoads()" value="50" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Room Width (ft)</label>
+                                <input type="number" id="load-width" oninput="calculateLoads()" value="40" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Ceiling Height (ft)</label>
+                                <input type="number" id="load-height" oninput="calculateLoads()" value="12" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Delta Temp (&deg;F)</label>
+                                <input type="number" id="load-deltat" oninput="calculateLoads()" value="20" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Occupancy Count</label>
+                                <input type="number" id="load-people" oninput="calculateLoads()" value="25" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Equipment Heat (W)</label>
+                                <input type="number" id="load-equipment" oninput="calculateLoads()" value="1500" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="text-xs text-slate-400 block mb-1">Ventilation Rate Standard</label>
+                                <select id="ventilation-std" onchange="calculateLoads()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-sky-400 focus:outline-none focus:border-sky-500">
+                                    <option value="office">Office Space - 15 CFM/Person</option>
+                                    <option value="conference">Conference / Classroom - 20 CFM/Person</option>
+                                    <option value="laboratory">Laboratory / Hospital - 30 CFM/Person</option>
+                                    <option value="custom">Exhaust Fan (General) - 10 ACH</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Calculation Breakdown Chart -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Heat Source Breakdown</h3>
+                                <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">ASHRAE Standard</span>
+                            </div>
+                            <div class="relative h-44 flex items-center justify-center">
+                                <canvas id="chartThermalBreakdown"></canvas>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs mt-4">
+                            <div class="p-2 bg-slate-950/40 border border-slate-800 rounded-lg">
+                                <p class="text-slate-400">Sensible</p>
+                                <p class="font-bold text-sky-400" id="breakdown-sensible">0 BTUh</p>
+                            </div>
+                            <div class="p-2 bg-slate-950/40 border border-slate-800 rounded-lg">
+                                <p class="text-slate-400">Latent</p>
+                                <p class="font-bold text-amber-400" id="breakdown-latent">0 BTUh</p>
+                            </div>
+                            <div class="p-2 bg-slate-950/40 border border-slate-800 rounded-lg">
+                                <p class="text-slate-400">Ventilation</p>
+                                <p class="font-bold text-emerald-400" id="breakdown-vent">0 CFM</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estimations / Summary Display -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Real-Time Load Report</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                                    <span class="text-xs text-slate-400">Total Sensible Gain:</span>
+                                    <span class="text-sm font-semibold text-slate-200" id="report-sensible">0 BTUh</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                                    <span class="text-xs text-slate-400">Total Latent Gain:</span>
+                                    <span class="text-sm font-semibold text-slate-200" id="report-latent">0 BTUh</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                                    <span class="text-xs text-slate-400">Ventilation Heat Load:</span>
+                                    <span class="text-sm font-semibold text-slate-200" id="report-vent-load">0 BTUh</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-slate-400">Required Airflow (CFM):</span>
+                                    <span class="text-sm font-semibold text-emerald-400" id="report-airflow">0 CFM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grand Target Output Display -->
+                        <div class="mt-4 p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs text-slate-400">Calculated Cooling Capacity</h4>
+                                <div class="flex items-baseline space-x-1.5 mt-1">
+                                    <span class="text-3xl font-extrabold text-sky-400" id="load-total-tr">0.0</span>
+                                    <span class="text-xs text-slate-300 font-medium">TR</span>
+                                    <span class="text-xs text-slate-500 font-medium">/</span>
+                                    <span class="text-xs text-slate-400 font-mono" id="load-total-kw">0.0 kW</span>
+                                </div>
+                            </div>
+                            <button onclick="pushLoadToEquipment()" class="bg-sky-600/30 hover:bg-sky-600 hover:text-white text-sky-400 text-xs px-3 py-2 rounded-lg border border-sky-600/50 transition">
+                                Send to Specs
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: DUCTULATOR & PIPE SIZING -->
+            <section id="tab-sizing" class="hidden space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Duct Sizer (Ductulator) Panel -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center space-x-2">
+                                <span class="material-icons text-teal-400">equalizer</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Ductulator Engine</h3>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Equal Friction Method</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Target Airflow (CFM)</label>
+                                <input type="number" id="duct-cfm" oninput="calculateDuctulator()" value="1200" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Friction Loss Limit (in. wg/100ft)</label>
+                                <input type="number" id="duct-friction" oninput="calculateDuctulator()" value="0.1" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Rectangular Aspect Ratio Width (in)</label>
+                                <input type="number" id="duct-width" oninput="calculateDuctulator()" value="14" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block">Duct Roughness Factor (e)</label>
+                                <span class="text-[10px] text-slate-500 block mb-1">Galvanized Steel standard</span>
+                                <input type="number" id="duct-roughness" oninput="calculateDuctulator()" value="0.0005" step="0.0001" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Round Diam.</span>
+                                <span class="text-base font-extrabold text-teal-400" id="duct-res-round">13.2"</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Rect. Size</span>
+                                <span class="text-base font-extrabold text-sky-400" id="duct-res-rect">14" x 11.5"</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Velocity (FPM)</span>
+                                <span class="text-base font-extrabold text-amber-400" id="duct-res-velocity">1,050</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pipe Sizer Panel -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center space-x-2">
+                                <span class="material-icons text-teal-400">water_drop</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Hydronic Pipe Sizer</h3>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Hazen-Williams Method</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Chilled Water Flow (GPM)</label>
+                                <input type="number" id="pipe-gpm" oninput="calculatePipeSizer()" value="45" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Velocity Limit (fps)</label>
+                                <input type="number" id="pipe-velocity-lim" oninput="calculatePipeSizer()" value="5" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Pipe Material roughness</label>
+                                <select id="pipe-roughness" onchange="calculatePipeSizer()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                                    <option value="140">Copper (C=140)</option>
+                                    <option value="120">Carbon Steel (C=120)</option>
+                                    <option value="150">Plastic/PVC (C=150)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Nominal Pressure Class</label>
+                                <select id="pipe-pn" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-teal-400 focus:outline-none focus:border-teal-500">
+                                    <option value="PN16">Schedule 40 (PN16)</option>
+                                    <option value="PN25">Schedule 80 (PN25)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Suggested ID</span>
+                                <span class="text-base font-extrabold text-teal-400" id="pipe-res-size">2.0 inch</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Flow Velocity</span>
+                                <span class="text-base font-extrabold text-sky-400" id="pipe-res-vel">4.58 fps</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-500 block uppercase font-bold">Head Loss / 100ft</span>
+                                <span class="text-base font-extrabold text-amber-400" id="pipe-res-head">2.12 ft</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DRAFTING LAYOUT CANVAS -->
+            <section id="tab-layouts" class="hidden space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+                    <!-- Toolbars & Layer Controller -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-indigo-400">grid_on</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Layout Tools</h3>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="text-xs text-slate-500 block">Drafting Elements</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="selectDraftTool('ahu')" id="tool-ahu" class="tool-btn flex items-center justify-center space-x-1.5 p-2 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-lg text-xs text-slate-300 transition">
+                                    <span class="material-icons text-xs text-sky-400">settings</span>
+                                    <span>AHU Unit</span>
+                                </button>
+                                <button onclick="selectDraftTool('diffuser')" id="tool-diffuser" class="tool-btn flex items-center justify-center space-x-1.5 p-2 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-lg text-xs text-slate-300 transition">
+                                    <span class="material-icons text-xs text-emerald-400">filter_tilt_shift</span>
+                                    <span>Diffuser</span>
+                                </button>
+                                <button onclick="selectDraftTool('duct')" id="tool-duct" class="tool-btn flex items-center justify-center space-x-1.5 p-2 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-lg text-xs text-slate-300 transition">
+                                    <span class="material-icons text-xs text-teal-400">view_compact</span>
+                                    <span>Draw Duct</span>
+                                </button>
+                                <button onclick="selectDraftTool('pipe')" id="tool-pipe" class="tool-btn flex items-center justify-center space-x-1.5 p-2 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-lg text-xs text-slate-300 transition">
+                                    <span class="material-icons text-xs text-blue-400">link</span>
+                                    <span>Draw Pipe</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <span class="text-xs text-slate-500 block">Actions & Revision Control</span>
+                            <button onclick="clearLayoutCanvas()" class="w-full flex items-center justify-center space-x-1.5 p-2 bg-rose-950/20 hover:bg-rose-900 hover:text-white border border-rose-800/50 rounded-lg text-xs text-rose-400 transition">
+                                <span class="material-icons text-xs">delete_sweep</span>
+                                <span>Clear Drawing</span>
+                            </button>
+                        </div>
+
+                        <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-1">
+                            <span class="text-[10px] text-slate-500 font-bold block uppercase">Revision Info Log</span>
+                            <div class="text-[11px] text-slate-300 space-y-1" id="revision-log-list">
+                                <div class="flex justify-between text-slate-400 border-b border-slate-900 pb-1">
+                                    <span>R0: Initial Layout</span>
+                                    <span>16-Jul-2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CAD Canvas Window -->
+                    <div class="xl:col-span-3 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col relative" style="height: 520px;">
+                        <div class="h-10 bg-slate-950 border-b border-slate-800 px-4 flex items-center justify-between text-xs text-slate-400">
+                            <div class="flex items-center space-x-2">
+                                <span class="material-icons text-xs text-indigo-400">palette</span>
+                                <span>Grid Dimension: 60ft x 40ft (Snap to Grid enabled)</span>
+                            </div>
+                            <div id="canvas-coords" class="mono-font text-[11px] text-sky-400">X: 0.0ft, Y: 0.0ft</div>
+                        </div>
+                        
+                        <!-- Drawing Area Canvas -->
+                        <div class="flex-1 relative cursor-crosshair overflow-hidden" id="draft-canvas-container">
+                            <canvas id="drafting-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: EQUIPMENT SELECTION -->
+            <section id="tab-equipment" class="hidden space-y-6">
+                <!-- Equipment Picker & Schedule Generator -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- Equipment database add/configure -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-amber-400">input</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Add Equipment Entry</h3>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Equipment Tag / ID</label>
+                                <input type="text" id="eq-tag" value="AHU-01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Equipment Class</label>
+                                <select id="eq-class" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                                    <option value="Air Handling Unit">AHU (Air Handling Unit)</option>
+                                    <option value="Chiller">Chiller (Chilled Water Plant)</option>
+                                    <option value="Fan Coil Unit">FCU (Fan Coil Unit)</option>
+                                    <option value="Exhaust Fan">Exhaust Fan (Centrifugal)</option>
+                                    <option value="VRF Condenser">VRF Condensing Unit</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Specified Capacity (TR or CFM)</label>
+                                <input type="text" id="eq-capacity" value="12.5 TR" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Electrical Load (kW / PH)</label>
+                                <input type="text" id="eq-power" value="7.5 kW / 3PH" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                            </div>
+
+                            <button onclick="addEquipmentSchedule()" class="w-full p-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition">
+                                Push to Equipment Schedule
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Equipment Schedule View table -->
+                    <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-4">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Generated Equipment Schedule</h3>
+                                <button onclick="exportEquipmentSchedule()" class="text-xs text-sky-400 hover:underline">Export CSV</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-slate-400">
+                                            <th class="p-2">Tag</th>
+                                            <th class="p-2">Class</th>
+                                            <th class="p-2">Capacity</th>
+                                            <th class="p-2">Power Specs</th>
+                                            <th class="p-2">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="equipment-schedule-tbody" class="divide-y divide-slate-800/60 text-slate-300">
+                                        <!-- Dynamic JS Entries -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: SUPPLIER QUOTE ANALYSIS -->
+            <section id="tab-comparisons" class="hidden space-y-6">
+                <!-- Supplier Enquiry and Evaluation Matrix -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-6">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <span class="material-icons text-cyan-400">compare_arrows</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Supplier Technical Assessment Matrix</h3>
+                        </div>
+                        <span class="text-xs text-slate-400">Weighted evaluation criteria</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Supplier A -->
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded font-bold">Supplier A</span>
+                                <input type="text" id="supp-a-name" value="Daikin Solutions" class="bg-transparent border-none text-right font-semibold text-slate-200 text-xs focus:outline-none">
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center">
+                                    <span>Bid Pricing ($)</span>
+                                    <input type="number" id="supp-a-price" oninput="runSupplierMatrix()" value="24000" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>COP Efficiency Rating</span>
+                                    <input type="number" id="supp-a-cop" oninput="runSupplierMatrix()" value="4.2" step="0.1" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Delivery Lead Time (wks)</span>
+                                    <input type="number" id="supp-a-lead" oninput="runSupplierMatrix()" value="6" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Warranty Period (years)</span>
+                                    <input type="number" id="supp-a-warranty" oninput="runSupplierMatrix()" value="5" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supplier B -->
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-bold">Supplier B</span>
+                                <input type="text" id="supp-b-name" value="Carrier Climate" class="bg-transparent border-none text-right font-semibold text-slate-200 text-xs focus:outline-none">
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center">
+                                    <span>Bid Pricing ($)</span>
+                                    <input type="number" id="supp-b-price" oninput="runSupplierMatrix()" value="26500" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>COP Efficiency Rating</span>
+                                    <input type="number" id="supp-b-cop" oninput="runSupplierMatrix()" value="4.5" step="0.1" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Delivery Lead Time (wks)</span>
+                                    <input type="number" id="supp-b-lead" oninput="runSupplierMatrix()" value="4" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Warranty Period (years)</span>
+                                    <input type="number" id="supp-b-warranty" oninput="runSupplierMatrix()" value="3" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supplier C -->
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded font-bold">Supplier C</span>
+                                <input type="text" id="supp-c-name" value="Trane Systems" class="bg-transparent border-none text-right font-semibold text-slate-200 text-xs focus:outline-none">
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center">
+                                    <span>Bid Pricing ($)</span>
+                                    <input type="number" id="supp-c-price" oninput="runSupplierMatrix()" value="22800" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>COP Efficiency Rating</span>
+                                    <input type="number" id="supp-c-cop" oninput="runSupplierMatrix()" value="3.9" step="0.1" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Delivery Lead Time (wks)</span>
+                                    <input type="number" id="supp-c-lead" oninput="runSupplierMatrix()" value="8" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Warranty Period (years)</span>
+                                    <input type="number" id="supp-c-warranty" oninput="runSupplierMatrix()" value="6" class="w-24 bg-slate-900 border border-slate-800 text-right p-1 rounded">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Supplier Verdict Banner -->
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Decision Matrix Output</span>
+                            <h4 class="text-sm text-slate-300 font-semibold" id="matrix-recommendation">Calculating recommendation...</h4>
+                        </div>
+                        <div class="flex items-center space-x-3 text-xs">
+                            <span class="text-slate-400">Supplier A Score: <strong class="text-cyan-400" id="supp-a-score">0</strong></span>
+                            <span class="text-slate-400">Supplier B Score: <strong class="text-amber-400" id="supp-b-score">0</strong></span>
+                            <span class="text-slate-400">Supplier C Score: <strong class="text-purple-400" id="supp-c-score">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: QUANTITY TAKEOFFS & ESTIMATING -->
+            <section id="tab-takeoffs" class="hidden space-y-6">
+                <!-- Take-off calculations, waste coefficients, labor markups -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- Global Estimator Rules -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-emerald-400">money</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Estimating Parameters</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Ductwork Waste Factor (%)</span>
+                                    <span id="label-waste">8%</span>
+                                </div>
+                                <input type="range" id="est-waste" min="0" max="25" value="8" oninput="updateEstimatorSummary()" class="w-full accent-emerald-500 bg-slate-950 h-1.5 rounded-lg">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Labor Installation Premium (%)</span>
+                                    <span id="label-labor">25%</span>
+                                </div>
+                                <input type="range" id="est-labor" min="0" max="100" value="25" oninput="updateEstimatorSummary()" class="w-full accent-emerald-500 bg-slate-950 h-1.5 rounded-lg">
+                            </div>
+
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Duct Metal Price ($/lb)</label>
+                                <input type="number" id="est-price-lb" oninput="updateEstimatorSummary()" value="4.50" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-emerald-400 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Takeoff Table List -->
+                    <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-4">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Bill of Quantities Take-Off</h3>
+                                <button onclick="triggerAutoTakeoff()" class="text-xs text-sky-400 hover:underline flex items-center space-x-1">
+                                    <span class="material-icons text-xs">auto_fix_high</span>
+                                    <span>Sync with Drawing</span>
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-slate-400">
+                                            <th class="p-2">Material / System</th>
+                                            <th class="p-2">Quantity</th>
+                                            <th class="p-2">Unit</th>
+                                            <th class="p-2">Base Cost</th>
+                                            <th class="p-2">Net Estimated Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="takeoffs-tbody" class="divide-y divide-slate-800/60 text-slate-300">
+                                        <!-- Realtime Takeoff Entries from Drawing Canvas -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Grand Summary Total -->
+                        <div class="mt-4 p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Total Quantity Valuation</span>
+                                <h4 class="text-xl font-black text-emerald-400" id="estim-grand-total">$0.00</h4>
+                            </div>
+                            <span class="text-xs text-slate-400 font-mono" id="estim-sub-breakdowns">Mat: $0 | Lab: $0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: CONSULTANT SPECIFICATIONS & CONSTRUCTABILITY -->
+            <section id="tab-specification" class="hidden space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Consultant Drawing Checklist -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-rose-400">assignment_turned_in</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Constructability Audit & Checklist</h3>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <label class="flex items-start space-x-3 p-3 bg-slate-950 rounded-lg cursor-pointer hover:bg-slate-900 transition">
+                                <input type="checkbox" id="check-clash" onchange="updateConstructabilityScore()" checked class="mt-0.5 rounded text-rose-500 accent-rose-500">
+                                <div>
+                                    <p class="font-semibold text-slate-200">Structural Clash Detection</p>
+                                    <p class="text-slate-400 text-[11px]">Verify coordinate spaces of main structural beams versus supply duct heights (clearance limits).</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start space-x-3 p-3 bg-slate-950 rounded-lg cursor-pointer hover:bg-slate-900 transition">
+                                <input type="checkbox" id="check-access" onchange="updateConstructabilityScore()" class="mt-0.5 rounded text-rose-500 accent-rose-500">
+                                <div>
+                                    <p class="font-semibold text-slate-200">Equipment Maintenance Clearances</p>
+                                    <p class="text-slate-400 text-[11px]">Confirm AHU coil pull spaces and filter tray removal access clearances comply with standards.</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start space-x-3 p-3 bg-slate-950 rounded-lg cursor-pointer hover:bg-slate-900 transition">
+                                <input type="checkbox" id="check-acoustic" onchange="updateConstructabilityScore()" class="mt-0.5 rounded text-rose-500 accent-rose-500">
+                                <div>
+                                    <p class="font-semibold text-slate-200">Acoustic Silencer Attenuation</p>
+                                    <p class="text-slate-400 text-[11px]">Confirm sound power levels at direct supply registers are &lt; NC-35 for occupied rooms.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Practicality Assessment Reporting -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2 pb-2 border-b border-slate-800 mb-4">
+                                <span class="material-icons text-rose-400">biotech</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Design Compliance Verdict</h3>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-full flex items-center justify-center">
+                                        <span class="text-2xl font-black text-rose-400" id="construct-score">33%</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-semibold text-slate-200">Constructability Audit Rating</h4>
+                                        <p class="text-xs text-slate-400">Complete standard checks to qualify layout before releasing RFIs or client estimates.</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-slate-950/60 border border-slate-800 rounded-xl">
+                                    <span class="text-[10px] text-slate-500 font-bold block uppercase mb-1">Required Actions</span>
+                                    <p class="text-xs text-slate-300" id="construct-action-verdict">Clash checks resolved. Access requirements and acoustic standards require manual field verification.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: DOCUMENTation & CONTRACT OFFICE -->
+            <section id="tab-documents" class="hidden space-y-6">
+                <!-- RFI, Variations, O&M Manuals -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- Left: Request for Information (RFI) Generator -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-purple-400">contact_support</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">RFI Generator Portal</h3>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">RFI Subject Reference</label>
+                                <input type="text" id="rfi-subject" value="Clash between Main Chilled Water pipe and Structural Beam SB-12" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Reference Drg / Spec Clause</label>
+                                <input type="text" id="rfi-reference" value="M-102 Rev 2, Section B-B" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Query Details</label>
+                                <textarea id="rfi-details" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200 focus:outline-none">Consultant isometric indicates 4" CHW supply routing directly intersecting structural concrete beam. Standard clearance limit violated. Please advise if routing can drop 150mm below beam.</textarea>
+                            </div>
+
+                            <button onclick="compileRfiForm()" class="w-full p-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition">
+                                Generate Draft RFI
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Center: Variation Cost Registry Log -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-slate-800">
+                            <span class="material-icons text-purple-400">history</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Variation & Change Order Log</h3>
+                        </div>
+
+                        <div class="space-y-3" style="max-height: 250px; overflow-y: auto;">
+                            <!-- Variation Items -->
+                            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1">
+                                <div class="flex justify-between items-center font-bold">
+                                    <span class="text-slate-200">VO-01: Extra Server Split Unit</span>
+                                    <span class="text-rose-400">+$4,200</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Client requested redundant cooling backup in Server Room B.</p>
+                                <div class="flex justify-between items-center text-[10px] text-slate-500">
+                                    <span>Status: Approved</span>
+                                    <span>12-Jul-2026</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs space-y-1">
+                                <div class="flex justify-between items-center font-bold">
+                                    <span class="text-slate-200">VO-02: Structural Duct reroute</span>
+                                    <span class="text-amber-400">+$1,850</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Adjustment due to coordinate clash with hydraulic mains.</p>
+                                <div class="flex justify-between items-center text-[10px] text-slate-500">
+                                    <span>Status: Pending Review</span>
+                                    <span>15-Jul-2026</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Variation Entry -->
+                        <div class="pt-2 border-t border-slate-800 flex items-center space-x-2">
+                            <input type="text" id="var-title" placeholder="New Change description" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none">
+                            <input type="number" id="var-cost" placeholder="$" class="w-20 bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none">
+                            <button onclick="addVariationLog()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition">
+                                <span class="material-icons text-xs">add</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: O&M Manual Compiler -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2 pb-2 border-b border-slate-800 mb-4">
+                                <span class="material-icons text-purple-400">auto_stories</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">O&M Manual Compiler</h3>
+                            </div>
+
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="text-slate-400 block mb-1">Operating Temperature Range</label>
+                                    <input type="text" id="om-temp" value="21&deg;C to 24&deg;C (S&deg;P Standard)" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-slate-400 block mb-1">Filter Cleaning Cycle Interval</label>
+                                    <input type="text" id="om-filter" value="Quarterly (Every 3 Months)" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-slate-400 block mb-1">Emergency Isolation Switch</label>
+                                    <input type="text" id="om-emergency" value="Located next to main electrical DB, Section G" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="compileOMManual()" class="w-full mt-4 p-2 bg-purple-600/30 hover:bg-purple-600 hover:text-white text-purple-400 text-xs font-bold rounded-lg border border-purple-600/50 transition">
+                            Compile O&M Manual File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Document Sandbox Viewer (Mock PDF / Compiled File Window) -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 space-y-4">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Compiled Document Output</h3>
+                    <div class="bg-slate-950 p-6 rounded-lg border border-slate-800 font-mono text-xs text-slate-400 space-y-4" id="document-preview-pane">
+                        [No document compiled. Click 'Generate Draft RFI' or 'Compile O&M Manual' above to preview output...]
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Global Project Variables & State Engine
+    const state = {
+        thermal: {
+            length: 50,
+            width: 40,
+            height: 12,
+            deltat: 20,
+            people: 25,
+            equipment: 1500,
+            ventStd: 'office',
+            results: {
+                sensible: 0,
+                latent: 0,
+                ventCf: 0,
+                totalTr: 0,
+                totalKw: 0
+            }
+        },
+        drafting: {
+            tool: 'ahu', // default
+            elements: [
+                { type: 'ahu', x: 100, y: 100, width: 80, height: 40, tag: 'AHU-1' },
+                { type: 'diffuser', x: 300, y: 100, tag: 'SAD-1' },
+                { type: 'diffuser', x: 450, y: 100, tag: 'SAD-2' },
+                { type: 'duct', path: [[140, 100], [300, 100], [450, 100]], width: 14 }
+            ]
+        },
+        equipment: [
+            { tag: 'AHU-01', type: 'Air Handling Unit', capacity: '12.5 TR', power: '7.5 kW / 3PH' },
+            { tag: 'CH-01', type: 'Chiller', capacity: '60 TR', power: '45 kW / 3PH' },
+            { tag: 'FCU-01', type: 'Fan Coil Unit', capacity: '2.5 TR', power: '1.2 kW / 1PH' }
+        ],
+        variations: [
+            { id: 'VO-01', title: 'Extra Server Split Unit', cost: 4200, status: 'Approved', date: '12-Jul-2026' },
+            { id: 'VO-02', title: 'Structural Duct reroute', cost: 1850, status: 'Pending Review', date: '15-Jul-2026' }
+        ]
+    };
+
+    let chartThermalInstance = null;
+
+    // Initialization on Page Load
+    window.onload = function() {
+        initThermalChart();
+        calculateLoads();
+        calculateDuctulator();
+        calculatePipeSizer();
+        initDraftingCanvas();
+        updateEquipmentTable();
+        runSupplierMatrix();
+        updateEstimatorSummary();
+        updateConstructabilityScore();
+    };
+
+    // Tab Router Switcher
+    function switchTab(tabId) {
+        // Hide all
+        document.querySelectorAll('#workspace-container > section').forEach(el => {
+            el.classList.add('hidden');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('bg-slate-800', 'text-white');
+            btn.classList.add('text-slate-400');
+        });
+
+        // Show selected
+        const target = document.getElementById(tabId);
+        if (target) target.classList.remove('hidden');
+
+        const activeBtn = document.getElementById('btn-' + tabId);
+        if (activeBtn) {
+            activeBtn.classList.add('bg-slate-800', 'text-white');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        // Set title dynamic
+        const titleEl = document.getElementById('workspace-title');
+        if (tabId === 'tab-thermal') titleEl.innerText = "Thermal Heat Loads & Ventilation Workspace";
+        else if (tabId === 'tab-sizing') titleEl.innerText = "Fluid Dynamics Sizing Engines (ASHRAE/ASPE Standards)";
+        else if (tabId === 'tab-layouts') {
+            titleEl.innerText = "2D Floorplan Drafting Layout Canvas & revision Tracker";
+            // Redraw drafting on show to avoid canvas resize artifacts
+            setTimeout(drawDraftingElements, 50);
+        }
+        else if (tabId === 'tab-equipment') titleEl.innerText = "Equipment Database Selection & Scheduling";
+        else if (tabId === 'tab-comparisons') titleEl.innerText = "Weighted Technical & Commercial Assessment Matrix";
+        else if (tabId === 'tab-takeoffs') titleEl.innerText = "Quantity Take-Off (QTO) Estimates & Valuation Sheet";
+        else if (tabId === 'tab-specification') titleEl.innerText = "Consultant Specs, Practicality Compliance Checklists";
+        else if (tabId === 'tab-documents') titleEl.innerText = "Project Office Documents (RFIs, Variations & O&M Manuals)";
+    }
+
+    // MODULE 1: HEAT LOAD CALCULATION ENGINE
+    function calculateLoads() {
+        const length = parseFloat(document.getElementById('load-length').value) || 0;
+        const width = parseFloat(document.getElementById('load-width').value) || 0;
+        const height = parseFloat(document.getElementById('load-height').value) || 0;
+        const deltat = parseFloat(document.getElementById('load-deltat').value) || 0;
+        const people = parseFloat(document.getElementById('load-people').value) || 0;
+        const equipment = parseFloat(document.getElementById('load-equipment').value) || 0;
+        const ventStd = document.getElementById('ventilation-std').value;
+
+        // Area and Volume calculations
+        const area = length * width;
+        const volume = area * height;
+
+        // Sensible Heat gains formula (U * A * DeltaT approximation + Occupancy + Equipment)
+        const wallUValue = 0.08; // Wall heat transfer coefficient approximation
+        const glassGain = area * 0.15 * 50; // Glass solar gain approximation
+        const wallGains = (length * 2 + width * 2) * height * wallUValue * deltat;
+        const lightingGains = area * 1.2 * 3.412; // 1.2W per sqft * BTU factor
+        const equipmentGains = equipment * 3.412; // Watts to BTUh
+        const occupantSensible = people * 250; // BTUh sensible heat per person
+
+        const totalSensible = wallGains + glassGain + lightingGains + equipmentGains + occupantSensible;
+
+        // Latent Heat gains formula
+        const occupantLatent = people * 200; // BTUh latent heat per person
+        const totalLatent = occupantLatent;
+
+        // Ventilation calculations based on standards
+        let cfmPerPerson = 15;
+        if (ventStd === 'conference') cfmPerPerson = 20;
+        else if (ventStd === 'laboratory') cfmPerPerson = 30;
+        else if (ventStd === 'custom') cfmPerPerson = 10; // general air changes per hour approximation
+
+        let ventilationCfm = people * cfmPerPerson;
+        if (ventStd === 'custom') {
+            ventilationCfm = (volume * 10) / 60; // 10 ACH
+        }
+
+        // Ventilation loads
+        const ventilationLoad = 1.08 * ventilationCfm * deltat;
+
+        // Totals
+        const totalHeatGain = totalSensible + totalLatent + ventilationLoad;
+        const tonnage = totalHeatGain / 12000; // 12,000 BTUh = 1 Ton
+        const kwTotal = tonnage * 3.517; // 1 TR = 3.517 kW
+
+        // Save states
+        state.thermal.results = {
+            sensible: totalSensible,
+            latent: totalLatent,
+            ventCfm: ventilationCfm,
+            totalTr: tonnage,
+            totalKw: kwTotal
+        };
+
+        // Update UI
+        document.getElementById('breakdown-sensible').innerText = Math.round(totalSensible).toLocaleString() + " BTUh";
+        document.getElementById('breakdown-latent').innerText = Math.round(totalLatent).toLocaleString() + " BTUh";
+        document.getElementById('breakdown-vent').innerText = Math.round(ventilationCfm).toLocaleString() + " CFM";
+
+        document.getElementById('report-sensible').innerText = Math.round(totalSensible).toLocaleString() + " BTUh";
+        document.getElementById('report-latent').innerText = Math.round(totalLatent).toLocaleString() + " BTUh";
+        document.getElementById('report-vent-load').innerText = Math.round(ventilationLoad).toLocaleString() + " BTUh";
+        document.getElementById('report-airflow').innerText = Math.round(ventilationCfm).toLocaleString() + " CFM";
+
+        document.getElementById('load-total-tr').innerText = tonnage.toFixed(1);
+        document.getElementById('load-total-kw').innerText = kwTotal.toFixed(1) + " kW";
+        document.getElementById('total-design-ton').innerText = tonnage.toFixed(1) + " TR";
+
+        updateThermalChartData(totalSensible, totalLatent, ventilationLoad);
+    }
+
+    // Chart.js init
+    function initThermalChart() {
+        const ctx = document.getElementById('chartThermalBreakdown').getContext('2d');
+        chartThermalInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Sensible Heat', 'Latent Heat', 'Ventilation Heat'],
+                datasets: [{
+                    data: [15000, 5000, 8000],
+                    backgroundColor: [
+                        '#38bdf8', // sky-400
+                        '#fbbf24', // amber-400
+                        '#34d399'  // emerald-400
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    function updateThermalChartData(s, l, v) {
+        if (chartThermalInstance) {
+            chartThermalInstance.data.datasets[0].data = [s, l, v];
+            chartThermalInstance.update();
+        }
+    }
+
+    function pushLoadToEquipment() {
+        const tonVal = state.thermal.results.totalTr.toFixed(1) + " TR";
+        const cfmVal = Math.round(state.thermal.results.ventCfm).toLocaleString() + " CFM";
+        
+        state.equipment.push({
+            tag: "AHU-" + (state.equipment.length + 1),
+            type: "Air Handling Unit",
+            capacity: tonVal + " / " + cfmVal,
+            power: "11.0 kW / 3PH"
+        });
+        updateEquipmentTable();
+        alert("Pushed " + tonVal + " AHU configuration as custom item to active equipment table!");
+    }
+
+    // MODULE 2: FLUID DYNAMICS (DUCTULATOR & HYDRONIC SIZING)
+    function calculateDuctulator() {
+        const cfm = parseFloat(document.getElementById('duct-cfm').value) || 0;
+        const friction = parseFloat(document.getElementById('duct-friction').value) || 0.1;
+        const w = parseFloat(document.getElementById('duct-width').value) || 12;
+
+        if (cfm <= 0 || friction <= 0) return;
+
+        // Circular equivalent formula (approximate fluid mechanics iteration)
+        const d = 1.085 * Math.pow((cfm / Math.sqrt(friction)), 0.38);
+        
+        // Huebscher formula to convert circular duct to equivalent rectangular aspect ratio
+        // d_eq = 1.3 * (a * b)^0.625 / (a + b)^0.25
+        // Solving for b given width a and target circular diameter d:
+        let h = Math.round(Math.pow(d, 1.25) / Math.pow(w, 0.625));
+        if (isNaN(h) || h <= 0) h = 12;
+
+        // Friction velocity formula: Velocity = Flow / Area
+        const areaSqFt = (w * h) / 144;
+        const velocity = cfm / areaSqFt;
+
+        document.getElementById('duct-res-round').innerText = d.toFixed(1) + '"';
+        document.getElementById('duct-res-rect').innerText = w + '" x ' + h + '"';
+        document.getElementById('duct-res-velocity').innerText = Math.round(velocity).toLocaleString();
+    }
+
+    function calculatePipeSizer() {
+        const gpm = parseFloat(document.getElementById('pipe-gpm').value) || 0;
+        const velLimit = parseFloat(document.getElementById('pipe-velocity-lim').value) || 5;
+        const cFactor = parseFloat(document.getElementById('pipe-roughness').value) || 140;
+
+        if (gpm <= 0 || velLimit <= 0) return;
+
+        // Sizing formula for velocity-based minimum internal diameter:
+        // Inside diameter (inches) = sqrt( gpm / (2.448 * vel) )
+        const suggestedId = Math.sqrt(gpm / (2.448 * velLimit));
+
+        // Let's standardise the suggested nominal size
+        let nominal = 1.0;
+        const nominalSizes = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0];
+        for (let size of nominalSizes) {
+            if (size >= suggestedId) {
+                nominal = size;
+                break;
+            }
+        }
+
+        // Velocity at that nominal pipe size
+        const actualVelocity = gpm / (2.448 * Math.pow(nominal, 2));
+
+        // Head loss using Hazen-Williams Formula
+        // h_f (ft of head/100ft) = 0.002083 * L * (100/C)^1.852 * (GPM^1.852 / d^4.8655)
+        const headLoss = 100 * 0.002083 * Math.pow(100 / cFactor, 1.852) * (Math.pow(gpm, 1.852) / Math.pow(nominal, 4.8655));
+
+        document.getElementById('pipe-res-size').innerText = nominal.toFixed(2) + " inch";
+        document.getElementById('pipe-res-vel').innerText = actualVelocity.toFixed(2) + " fps";
+        document.getElementById('pipe-res-head').innerText = headLoss.toFixed(2) + " ft";
+    }
+
+    // MODULE 3: INTERACTIVE Floorplan DRAWING CANVAS (Simulated CAD Drafting)
+    let canvas, ctx;
+    let isDrawing = false;
+    let drawPath = [];
+
+    function initDraftingCanvas() {
+        canvas = document.getElementById('drafting-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        
+        // Auto size to container
+        const container = document.getElementById('draft-canvas-container');
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+
+        drawDraftingGrid();
+        drawDraftingElements();
+
+        // Canvas interactions
+        canvas.addEventListener('mousemove', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Snap coords to 20px grid
+            const snapX = Math.round(x / 20) * 20;
+            const snapY = Math.round(y / 20) * 20;
+
+            const ftX = (snapX / 10).toFixed(1);
+            const ftY = (snapY / 10).toFixed(1);
+
+            document.getElementById('canvas-coords').innerText = `X: ${ftX}ft, Y: ${ftY}ft`;
+        });
+
+        canvas.addEventListener('click', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const snapX = Math.round(x / 20) * 20;
+            const snapY = Math.round(y / 20) * 20;
+
+            if (state.drafting.tool === 'ahu') {
+                state.drafting.elements.push({
+                    type: 'ahu',
+                    x: snapX - 40,
+                    y: snapY - 20,
+                    width: 80,
+                    height: 40,
+                    tag: 'AHU-' + (state.drafting.elements.filter(el => el.type === 'ahu').length + 1)
+                });
+                addLogEntry('Drafted AHU unit at coordinate space.');
+            } else if (state.drafting.tool === 'diffuser') {
+                state.drafting.elements.push({
+                    type: 'diffuser',
+                    x: snapX,
+                    y: snapY,
+                    tag: 'SAD-' + (state.drafting.elements.filter(el => el.type === 'diffuser').length + 1)
+                });
+                addLogEntry('Drafted ceiling supply diffuser.');
+            } else if (state.drafting.tool === 'duct' || state.drafting.tool === 'pipe') {
+                if (!isDrawing) {
+                    isDrawing = true;
+                    drawPath = [[snapX, snapY]];
+                } else {
+                    drawPath.push([snapX, snapY]);
+                    // Complete double click or enter key simulation: if clicking close to original point or reaches length
+                    if (drawPath.length >= 3) {
+                        state.drafting.elements.push({
+                            type: state.drafting.tool,
+                            path: [...drawPath],
+                            width: state.drafting.tool === 'duct' ? 14 : 2
+                        });
+                        isDrawing = false;
+                        drawPath = [];
+                        addLogEntry(`Drafted continuous linear fluid ${state.drafting.tool} route.`);
+                    }
+                }
+            }
+
+            drawDraftingElements();
+            triggerAutoTakeoff();
+        });
+    }
+
+    function drawDraftingGrid() {
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 0.5;
+
+        for (let x = 0; x < canvas.width; x += 20) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+
+        for (let y = 0; y < canvas.height; y += 20) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawDraftingElements() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawDraftingGrid();
+
+        state.drafting.elements.forEach(el => {
+            if (el.type === 'ahu') {
+                // Outer body
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#0ea5e9'; // sky-500
+                ctx.lineWidth = 2;
+                ctx.fillRect(el.x, el.y, el.width, el.height);
+                ctx.strokeRect(el.x, el.y, el.width, el.height);
+
+                // Fan impeller indicator
+                ctx.beginPath();
+                ctx.arc(el.x + 40, el.y + 20, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#334155';
+                ctx.fill();
+                ctx.stroke();
+
+                // Tag Label
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '10px Inter';
+                ctx.fillText(el.tag, el.x + 5, el.y + 15);
+            }
+
+            if (el.type === 'diffuser') {
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#10b981'; // emerald-500
+                ctx.lineWidth = 2;
+                
+                ctx.beginPath();
+                ctx.arc(el.x, el.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // inner lines for diffuser design
+                ctx.beginPath();
+                ctx.moveTo(el.x - 8, el.y);
+                ctx.lineTo(el.x + 8, el.y);
+                ctx.moveTo(el.x, el.y - 8);
+                ctx.lineTo(el.x, el.y + 8);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px Inter';
+                ctx.fillText(el.tag, el.x + 10, el.y - 5);
+            }
+
+            if (el.type === 'duct' && el.path) {
+                ctx.strokeStyle = '#14b8a6'; // teal-500
+                ctx.lineWidth = el.width || 12;
+                ctx.lineCap = 'square';
+                ctx.lineJoin = 'miter';
+
+                ctx.beginPath();
+                ctx.moveTo(el.path[0][0], el.path[0][1]);
+                for (let i = 1; i < el.path.length; i++) {
+                    ctx.lineTo(el.path[i][0], el.path[i][1]);
+                }
+                ctx.stroke();
+            }
+
+            if (el.type === 'pipe' && el.path) {
+                ctx.strokeStyle = '#3b82f6'; // blue-500
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(el.path[0][0], el.path[0][1]);
+                for (let i = 1; i < el.path.length; i++) {
+                    ctx.lineTo(el.path[i][0], el.path[i][1]);
+                }
+                ctx.stroke();
+            }
+        });
+
+        // If active drawing continuous path
+        if (isDrawing && drawPath.length > 0) {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(drawPath[0][0], drawPath[0][1]);
+            for (let i = 1; i < drawPath.length; i++) {
+                ctx.lineTo(drawPath[i][0], drawPath[i][1]);
+            }
+            ctx.stroke();
+        }
+    }
+
+    function selectDraftTool(tool) {
+        state.drafting.tool = tool;
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.classList.remove('border-indigo-500', 'bg-indigo-950/40');
+        });
+        document.getElementById('tool-' + tool).classList.add('border-indigo-500', 'bg-indigo-950/40');
+    }
+
+    function clearLayoutCanvas() {
+        state.drafting.elements = [];
+        drawDraftingElements();
+        addLogEntry('Cleared drafting canvas elements.');
+        triggerAutoTakeoff();
+    }
+
+    function addLogEntry(msg) {
+        const list = document.getElementById('revision-log-list');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const entry = document.createElement('div');
+        entry.className = "flex justify-between text-slate-300 border-b border-slate-900 pb-1";
+        entry.innerHTML = `<span>${msg}</span><span>${time}</span>`;
+        list.prepend(entry);
+    }
+
+    // MODULE 4: QUANTITY TAKEOFFS & QUANTITATIVE ESTIMATING
+    function triggerAutoTakeoff() {
+        // Calculate based on drawn elements
+        let totalDuctLength = 0;
+        let totalPipeLength = 0;
+        let ahuCount = 0;
+        let diffuserCount = 0;
+
+        state.drafting.elements.forEach(el => {
+            if (el.type === 'ahu') ahuCount++;
+            if (el.type === 'diffuser') diffuserCount++;
+            
+            if (el.type === 'duct' && el.path) {
+                // compute segment lengths
+                for (let i = 1; i < el.path.length; i++) {
+                    const dx = el.path[i][0] - el.path[i-1][0];
+                    const dy = el.path[i][1] - el.path[i-1][1];
+                    totalDuctLength += Math.sqrt(dx*dx + dy*dy) / 10; // convert scale
+                }
+            }
+
+            if (el.type === 'pipe' && el.path) {
+                for (let i = 1; i < el.path.length; i++) {
+                    const dx = el.path[i][0] - el.path[i-1][0];
+                    const dy = el.path[i][1] - el.path[i-1][1];
+                    totalPipeLength += Math.sqrt(dx*dx + dy*dy) / 10;
+                }
+            }
+        });
+
+        const wasteFactor = 1 + (parseFloat(document.getElementById('est-waste').value) || 0) / 100;
+        const laborPremium = 1 + (parseFloat(document.getElementById('est-labor').value) || 0) / 100;
+        const pricePerLb = parseFloat(document.getElementById('est-price-lb').value) || 4.50;
+
+        // Duct metal pounds approximation: length * surface area coefficient
+        const ductPounds = totalDuctLength * 12.5; 
+        const ductMaterialCost = ductPounds * pricePerLb * wasteFactor;
+        const ductNetTotal = ductMaterialCost * laborPremium;
+
+        const pipeMaterialCost = totalPipeLength * 15.0 * wasteFactor; // $15 per ft chilled water standard
+        const pipeNetTotal = pipeMaterialCost * laborPremium;
+
+        const ahuNetTotal = ahuCount * 12000 * laborPremium;
+        const diffuserNetTotal = diffuserCount * 250 * laborPremium;
+
+        // Render table
+        const tbody = document.getElementById('takeoffs-tbody');
+        tbody.innerHTML = '';
+
+        if (ahuCount > 0) {
+            appendTakeoffRow(tbody, "Air Handling Units (Primary Spec)", ahuCount, "pcs", ahuCount * 12000, ahuNetTotal);
+        }
+        if (diffuserCount > 0) {
+            appendTakeoffRow(tbody, "Ceiling Diffusers (SAD/RAD)", diffuserCount, "pcs", diffuserCount * 250, diffuserNetTotal);
+        }
+        if (totalDuctLength > 0) {
+            appendTakeoffRow(tbody, "Galvanized Metal Sheet Ductwork", Math.round(ductPounds), "lbs", ductMaterialCost, ductNetTotal);
+        }
+        if (totalPipeLength > 0) {
+            appendTakeoffRow(tbody, "Pre-insulated Carbon Steel Chilled Piping", Math.round(totalPipeLength), "ft", pipeMaterialCost, pipeNetTotal);
+        }
+
+        const grandTotal = (ahuNetTotal || 0) + (diffuserNetTotal || 0) + (ductNetTotal || 0) + (pipeNetTotal || 0);
+        document.getElementById('estim-grand-total').innerText = d3.format("$,.2f")(grandTotal);
+        document.getElementById('sidebar-est-budget').innerText = d3.format("$,.0f")(grandTotal);
+        document.getElementById('estim-sub-breakdowns').innerText = `Mat Base: ${d3.format("$,.0f")((ahuCount*12000) + (diffuserCount*250) + (totalDuctLength > 0 ? ductMaterialCost : 0) + (totalPipeLength > 0 ? pipeMaterialCost : 0))} | Multipliers: Waste ${Math.round(wasteFactor*100-100)}% / Labor ${Math.round(laborPremium*100-100)}%`;
+    }
+
+    function appendTakeoffRow(tbody, mat, qty, unit, base, net) {
+        const row = document.createElement('tr');
+        row.className = "border-b border-slate-800/40 text-slate-300";
+        row.innerHTML = `
+            <td class="p-2 font-medium">${mat}</td>
+            <td class="p-2">${qty}</td>
+            <td class="p-2">${unit}</td>
+            <td class="p-2">${d3.format("$,.2f")(base)}</td>
+            <td class="p-2 font-bold text-emerald-400">${d3.format("$,.2f")(net)}</td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function updateEstimatorSummary() {
+        const waste = document.getElementById('est-waste').value;
+        const labor = document.getElementById('est-labor').value;
+        document.getElementById('label-waste').innerText = waste + "%";
+        document.getElementById('label-labor').innerText = labor + "%";
+        triggerAutoTakeoff();
+    }
+
+    // MODULE 5: EQUIPMENT SELECTIONS & TECHNICAL SCHEDULES
+    function updateEquipmentTable() {
+        const tbody = document.getElementById('equipment-schedule-tbody');
+        tbody.innerHTML = '';
+        state.equipment.forEach((eq, index) => {
+            const tr = document.createElement('tr');
+            tr.className = "border-b border-slate-800/40 hover:bg-slate-850/30 transition";
+            tr.innerHTML = `
+                <td class="p-2 font-bold text-amber-400">${eq.tag}</td>
+                <td class="p-2">${eq.type}</td>
+                <td class="p-2">${eq.capacity}</td>
+                <td class="p-2 font-mono">${eq.power}</td>
+                <td class="p-2">
+                    <button onclick="removeEquipment(${index})" class="text-rose-400 hover:text-rose-300 font-semibold text-xs">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function addEquipmentSchedule() {
+        const tag = document.getElementById('eq-tag').value;
+        const type = document.getElementById('eq-class').value;
+        const cap = document.getElementById('eq-capacity').value;
+        const power = document.getElementById('eq-power').value;
+
+        state.equipment.push({ tag, type, capacity: cap, power });
+        updateEquipmentTable();
+    }
+
+    function removeEquipment(index) {
+        state.equipment.splice(index, 1);
+        updateEquipmentTable();
+    }
+
+    function exportEquipmentSchedule() {
+        let csvContent = "data:text/csv;charset=utf-8,Tag,Class,Capacity,Power Specs\n";
+        state.equipment.forEach(eq => {
+            csvContent += `"${eq.tag}","${eq.type}","${eq.capacity}","${eq.power}"\n`;
+        });
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "HVAC_Equipment_Schedule.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // MODULE 6: MULTI-SUPPLIER QUOTE MATRIX
+    function runSupplierMatrix() {
+        // Weighted evaluation criteria weights
+        const wPrice = 0.4;
+        const wCop = 0.3;
+        const wLead = 0.15;
+        const wWarranty = 0.15;
+
+        // Collect inputs
+        const priceA = parseFloat(document.getElementById('supp-a-price').value) || 0;
+        const copA = parseFloat(document.getElementById('supp-a-cop').value) || 0;
+        const leadA = parseFloat(document.getElementById('supp-a-lead').value) || 0;
+        const warA = parseFloat(document.getElementById('supp-a-warranty').value) || 0;
+
+        const priceB = parseFloat(document.getElementById('supp-b-price').value) || 0;
+        const copB = parseFloat(document.getElementById('supp-b-cop').value) || 0;
+        const leadB = parseFloat(document.getElementById('supp-b-lead').value) || 0;
+        const warB = parseFloat(document.getElementById('supp-b-warranty').value) || 0;
+
+        const priceC = parseFloat(document.getElementById('supp-c-price').value) || 0;
+        const copC = parseFloat(document.getElementById('supp-c-cop').value) || 0;
+        const leadC = parseFloat(document.getElementById('supp-c-lead').value) || 0;
+        const warC = parseFloat(document.getElementById('supp-c-warranty').value) || 0;
+
+        // Normalization metrics: lower price is better, higher COP is better, lower lead is better, higher warranty is better
+        const minPrice = Math.min(priceA, priceB, priceC);
+        const maxCop = Math.max(copA, copB, copC);
+        const minLead = Math.min(leadA, leadB, leadC);
+        const maxWar = Math.max(warA, warB, warC);
+
+        // Normalize & compute scores
+        const scoreA = (minPrice / priceA) * wPrice + (copA / maxCop) * wCop + (minLead / leadA) * wLead + (warA / maxWar) * wWarranty;
+        const scoreB = (minPrice / priceB) * wPrice + (copB / maxCop) * wCop + (minLead / leadB) * wLead + (warB / maxWar) * wWarranty;
+        const scoreC = (minPrice / priceC) * wPrice + (copC / maxCop) * wCop + (minLead / leadC) * wLead + (warC / maxWar) * wWarranty;
+
+        document.getElementById('supp-a-score').innerText = (scoreA * 100).toFixed(1) + " pts";
+        document.getElementById('supp-b-score').innerText = (scoreB * 100).toFixed(1) + " pts";
+        document.getElementById('supp-c-score').innerText = (scoreC * 100).toFixed(1) + " pts";
+
+        // Recommend Best
+        const nameA = document.getElementById('supp-a-name').value;
+        const nameB = document.getElementById('supp-b-name').value;
+        const nameC = document.getElementById('supp-c-name').value;
+
+        let bestName = nameA;
+        let bestScore = scoreA;
+
+        if (scoreB > bestScore) {
+            bestName = nameB;
+            bestScore = scoreB;
+        }
+        if (scoreC > bestScore) {
+            bestName = nameC;
+            bestScore = scoreC;
+        }
+
+        document.getElementById('matrix-recommendation').innerHTML = `Verdict: Technical matrix strongly recommends <strong class="text-cyan-400">${bestName}</strong> with a total score of ${(bestScore*100).toFixed(1)} points.`;
+    }
+
+    // MODULE 7: CHANGE ORDER AND VARIATION REGISTRATION
+    function addVariationLog() {
+        const title = document.getElementById('var-title').value;
+        const cost = parseFloat(document.getElementById('var-cost').value) || 0;
+
+        if (!title || cost <= 0) return;
+
+        state.variations.push({
+            id: 'VO-' + (state.variations.length + 1),
+            title,
+            cost,
+            status: 'Pending Review',
+            date: '16-Jul-2026'
+        });
+
+        // re-render variations count
+        document.getElementById('sidebar-variations-count').innerText = `${state.variations.filter(v => v.status === 'Pending Review').length} Pending`;
+        alert("Logged variation claim of " + d3.format("$,.2f")(cost) + " to registry.");
+    }
+
+    // MODULE 8: CONSTRUCTABILITY AUDITING SYSTEM
+    function updateConstructabilityScore() {
+        const clash = document.getElementById('check-clash').checked;
+        const access = document.getElementById('check-access').checked;
+        const acoustic = document.getElementById('check-acoustic').checked;
+
+        let score = 0;
+        let checks = [];
+        if (clash) { score += 33; checks.push("Clash detection verified"); }
+        if (access) { score += 34; checks.push("Access tolerances cleared"); }
+        if (acoustic) { score += 33; checks.push("Acoustic parameters resolved"); }
+
+        document.getElementById('construct-score').innerText = score + "%";
+        document.getElementById('construct-action-verdict').innerText = checks.length > 0 
+            ? "Cleared tasks: " + checks.join(", ") + ". Ready for document submission pipeline."
+            : "No compliance milestones met. Please perform physical and coordinate audit checks.";
+    }
+
+    // MODULE 9: EXPORTABLE RFI AND O&M COMPILERS
+    function compileRfiForm() {
+        const subject = document.getElementById('rfi-subject').value;
+        const ref = document.getElementById('rfi-reference').value;
+        const desc = document.getElementById('rfi-details').value;
+
+        const template = `
+=========================================================================================
+OFFICIAL TECHNICAL CLARIFICATION PORTAL: RFI TRANSMITTAL
+AeroSphere Engineering HQ & Partners Co.
+=========================================================================================
+RFI REFERENCE NO: RFI-HVAC-004
+TRANSMITTAL DATE: 16-Jul-2026
+SUBJECT:          ${subject}
+DRAWING/SPEC REF: ${ref}
+
+REQUEST DETAILS & BACKGROUND:
+-----------------------------------------------------------------------------------------
+${desc}
+
+CONSTRUCTABILITY RECOMMENDATION / FIELD ADJUSTMENT NOTE:
+Please coordinate with structural core-drilling contractor to locate sleeve coordinates
+before mechanical line routing is initiated. All clearances to be verified.
+=========================================================================================
+        `;
+        document.getElementById('document-preview-pane').innerText = template;
+    }
+
+    function compileOMManual() {
+        const temp = document.getElementById('om-temp').value;
+        const filter = document.getElementById('om-filter').value;
+        const emergency = document.getElementById('om-emergency').value;
+
+        const template = `
+=========================================================================================
+OPERATING & MAINTENANCE MANUAL (O&M): SYSTEM MECHANICAL SPECIFICATION
+AeroSphere Engineering Project Deliverables
+=========================================================================================
+DOCUMENT REVISION: Rev 1
+SYSTEM DESIGNATION: Chilled Air Conditioning & Space Air Handling Unit
+
+1.0 ENVIRONMENTAL OPERATING BENCHMARKS
+-----------------------------------------------------------------------------------------
+Target Temperature Spec Range: ${temp}
+Fresh Air Delivery Index:      Designed to meet clean ASHRAE 62.1 requirements.
+
+2.0 REGULAR PREVENTATIVE MAINTENANCE CYCLES
+-----------------------------------------------------------------------------------------
+Primary Filtration Trays:      Inspect and clean filters ${filter}.
+Chilled Water Valve Actuators: Check actuator stroke calibration bi-annually.
+
+3.0 SYSTEM SHUTDOWN PROCEDURES (EMERGENCY)
+-----------------------------------------------------------------------------------------
+Emergency Isolation Controls:  ${emergency}
+In case of water pipeline burst or fire event, isolate main valves and hit emergency trip.
+=========================================================================================
+        `;
+        document.getElementById('document-preview-pane').innerText = template;
+    }
+
+    function exportWorkspaceData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "AeroSphere_Workspace_Project_State.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        document.body.removeChild(downloadAnchor);
+    }
+
+    function resetWorkspaceToDefault() {
+        if (confirm("Are you sure you want to reset all active calculator values, drawing vectors, and schedules back to default project templates?")) {
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>

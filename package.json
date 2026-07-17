@@ -1,0 +1,43 @@
+{
+"name": "aerosphere-hvac-studio",
+"version": "1.0.0",
+"description": "AeroSphere HVAC Design, Drafting, & Project Desktop Suite",
+"main": "main.js",
+"scripts": {
+"start": "electron .",
+"pack": "electron-builder --dir",
+"dist": "electron-builder"
+},
+"keywords": [
+"hvac",
+"mechanical-engineering",
+"cad-takeoff",
+"ductulator",
+"estimating",
+"electron",
+"desktop-app"
+],
+"author": "AeroSphere Engineering Devs",
+"license": "MIT",
+"devDependencies": {
+"electron": "^28.2.0",
+"electron-builder": "^24.9.1"
+},
+"build": {
+"appId": "com.aerosphere.hvacstudio",
+"productName": "AeroSphere HVAC Studio",
+"files": [
+"main.js",
+"index.html",
+"package.json"
+],
+"mac": {
+"category": "public.app-category.engineering"
+},
+"win": {
+"target": "nsis"
+},
+"linux": {
+"target": "AppImage"
+}
+}
